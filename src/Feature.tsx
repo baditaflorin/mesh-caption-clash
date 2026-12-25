@@ -1,18 +1,35 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useSharedCaptionContest } from "@baditaflorin/mesh-common";
 import type { MeshConfig, YRoom } from "@baditaflorin/mesh-common";
+import { useHearts } from "./useHearts";
 
 type Props = { room: YRoom | null; config: MeshConfig };
 
-export function Feature({ room, config }: Props) {
+export function Feature({ room: liveRoom, config }: Props) {
+  // `peerId` is new after every reload, `deviceId` is not: one phone, one line, one heart.
+  const room = useMemo(
+    () => liveRoom && { ...liveRoom, peerId: liveRoom.deviceId ?? liveRoom.peerId },
+    [liveRoom],
+  );
   const contest = useSharedCaptionContest(room);
+  const hearts = useHearts(room);
+  const captions = [...contest.captions].sort((a, b) => hearts.count(b) - hearts.count(a));
+  const settled = !!contest.mine && hearts.count(contest.mine) > 0;
   const [prompt, setPrompt] = useState("");
   const [caption, setCaption] = useState("");
+  const startAgain = () =>
+    room?.doc.transact(() => {
+      contest.reset();
+      hearts.clear();
+    });
   return (
     <main className="creative-app caption-app">
-      <p className="eyebrow">Write once. Vote honestly.</p>
+      <p className="eyebrow">One line each. One heart each.</p>
       <h1>Caption Clash</h1>
-      <p className="lede">Set a scene, submit one caption, then pick the funniest peer entry.</p>
+      <p className="lede">
+        Set a scene, submit one caption, then give your heart to the funniest line of the others.
+        You can change your line until it gets a heart, and move your heart to another line.
+      </p>
       {contest.prompt ? (
         <h2 className="prompt">“{contest.prompt}”</h2>
       ) : (
@@ -38,7 +55,9 @@ export function Feature({ room, config }: Props) {
           </button>
         </form>
       )}
-      {contest.prompt ? (
+      {contest.prompt && settled ? (
+        <p className="settled">Your line has a heart, so it stays as it is.</p>
+      ) : contest.prompt ? (
         <form
           className="composer"
           onSubmit={(event) => {
@@ -62,22 +81,22 @@ export function Feature({ room, config }: Props) {
         </form>
       ) : null}
       <section aria-label="Caption entries" className="caption-list">
-        {contest.captions.map((entry) => (
+        {captions.map((entry) => (
           <article className="caption" key={entry.peerId}>
             <p>{entry.text}</p>
             <button
-              aria-pressed={entry.voterIds.includes(room?.peerId ?? "")}
+              aria-pressed={hearts.isMine(entry)}
               disabled={entry.peerId === room?.peerId}
               type="button"
-              onClick={() => contest.toggleVote(entry.peerId)}
+              onClick={() => hearts.tap(entry)}
             >
-              ♥ {entry.votes}
+              ♥ {hearts.count(entry)}
             </button>
           </article>
         ))}
       </section>
       {contest.prompt ? (
-        <button className="subtle" type="button" onClick={contest.reset}>
+        <button className="subtle" type="button" onClick={startAgain}>
           Start a new clash
         </button>
       ) : null}

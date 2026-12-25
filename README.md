@@ -4,7 +4,7 @@
 [![version](https://img.shields.io/badge/version-0.1.0-blue)](https://github.com/baditaflorin/mesh-caption-clash/blob/main/package.json)
 [![license](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 
-> A shared caption contest with one entry and independent votes per peer.
+> A shared caption contest: one line and one heart per phone.
 
 **Live → https://baditaflorin.github.io/mesh-caption-clash/**
 

@@ -1,7 +1,7 @@
 {
   "name": "mesh-caption-clash",
   "version": "0.1.0",
-  "description": "A shared caption contest with one entry and independent votes per peer.",
+  "description": "A shared caption contest: one line and one heart per phone.",
   "type": "module",
   "private": false,
   "homepage": "https://baditaflorin.github.io/mesh-caption-clash/",
