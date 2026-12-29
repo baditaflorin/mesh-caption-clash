@@ -12,7 +12,7 @@ function phones(n: number) {
   return rooms.map((room) => {
     const { container } = render(<Feature room={room} config={config} />);
     const view = within(container);
-    const field = (id: string) => container.querySelector<HTMLInputElement>(`#${id}`);
+    const field = (id: string) => container.querySelector<HTMLInputElement>(`[id="${id}"]`);
     return {
       view,
       field,
